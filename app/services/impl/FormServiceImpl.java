@@ -165,10 +165,17 @@ public class FormServiceImpl implements FormService
 
         if(isUpdateRequired)
         {
-            existingForm = this.formRepository.save(existingForm);
+            existingForm = this.formRepository.update(existingForm);
         }
 
-        return formSnippet(existingForm, null);
+        FormSnippet formSnippet = formSnippet(existingForm, null);
+
+        if(isUpdateRequired)
+        {
+            this.elasticService.index("forms", id, formSnippet);
+        }
+
+        return formSnippet;
     }
 
     @Override

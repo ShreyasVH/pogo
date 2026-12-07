@@ -51,6 +51,14 @@ public class FormRepository
 		});
 	}
 
+	public Form update(Form form)
+	{
+		return jpaApi.withTransaction(em -> {
+			em.merge(form);
+			return form;
+		});
+	}
+
 	public List<Form> getByPokemonId(Long pokemonId)
 	{
 //		List<Form> forms;
@@ -84,7 +92,11 @@ public class FormRepository
 //		}
 //
 //		return form;
-		return null;
+		return jpaApi.withTransaction(em -> {
+			return em.createQuery("SELECT f FROM Form f WHERE f.id = :id", Form.class)
+					.setParameter("id", id)
+					.getSingleResultOrNull();
+		});
 	}
 
 	public List<Form> get(List<Long> ids)
