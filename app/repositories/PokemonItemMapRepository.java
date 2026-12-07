@@ -2,10 +2,7 @@ package repositories;
 
 import enums.ErrorCode;
 import exceptions.DBInteractionException;
-import io.ebean.Ebean;
-import io.ebean.EbeanServer;
 import models.PokemonItemMap;
-import play.db.ebean.EbeanConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,57 +10,52 @@ import java.util.List;
 import com.google.inject.Inject;
 import modules.DatabaseExecutionContext;
 
-import play.db.ebean.EbeanDynamicEvolutions;
+import play.db.jpa.JPAApi;
 
 public class PokemonItemMapRepository
 {
-	private final EbeanServer db;
-	private final EbeanDynamicEvolutions ebeanDynamicEvolutions;
-	private final DatabaseExecutionContext databaseExecutionContext;
+	private final JPAApi jpaApi;
 
 	@Inject
 	public PokemonItemMapRepository
 	(
-		EbeanConfig ebeanConfig,
-		EbeanDynamicEvolutions ebeanDynamicEvolutions,
-		DatabaseExecutionContext databaseExecutionContext
+		JPAApi jpaApi
 	)
 	{
-		this.ebeanDynamicEvolutions = ebeanDynamicEvolutions;
-		this.db = Ebean.getServer(ebeanConfig.defaultServer());
-		this.databaseExecutionContext = databaseExecutionContext;
+		this.jpaApi = jpaApi;
 	}
 
 	public void save(List<PokemonItemMap> list)
 	{
-		if(!list.isEmpty())
-		{
-			try
-			{
-				this.db.saveAll(list);
-			}
-			catch (Exception ex)
-			{
-				String message = ErrorCode.DB_INTERACTION_FAILED.getDescription() + ". Exception: " + ex;
-				throw new DBInteractionException(ErrorCode.DB_INTERACTION_FAILED.getCode(), message);
-			}
-		}
+//		if(!list.isEmpty())
+//		{
+//			try
+//			{
+//				this.db.saveAll(list);
+//			}
+//			catch (Exception ex)
+//			{
+//				String message = ErrorCode.DB_INTERACTION_FAILED.getDescription() + ". Exception: " + ex;
+//				throw new DBInteractionException(ErrorCode.DB_INTERACTION_FAILED.getCode(), message);
+//			}
+//		}
 	}
 
 	public List<PokemonItemMap> get(Long pokemonId)
 	{
-		List<PokemonItemMap> list = new ArrayList<>();
-
-		try
-		{
-			list = this.db.find(PokemonItemMap.class).where().eq("pokemonId", pokemonId).findList();
-		}
-		catch (Exception ex)
-		{
-			String message = ErrorCode.DB_INTERACTION_FAILED.getDescription() + ". Exception: " + ex;
-			throw new DBInteractionException(ErrorCode.DB_INTERACTION_FAILED.getCode(), message);
-		}
-
-		return list;
+//		List<PokemonItemMap> list = new ArrayList<>();
+//
+//		try
+//		{
+//			list = this.db.find(PokemonItemMap.class).where().eq("pokemonId", pokemonId).findList();
+//		}
+//		catch (Exception ex)
+//		{
+//			String message = ErrorCode.DB_INTERACTION_FAILED.getDescription() + ". Exception: " + ex;
+//			throw new DBInteractionException(ErrorCode.DB_INTERACTION_FAILED.getCode(), message);
+//		}
+//
+//		return list;
+		return null;
 	}
 }

@@ -8,8 +8,8 @@ import enums.ErrorCode;
 import exceptions.BadRequestException;
 import exceptions.ConflictException;
 import exceptions.NotFoundException;
-import io.ebean.Ebean;
-import io.ebean.Transaction;
+//import io.ebean.Ebean;
+//import io.ebean.Transaction;
 import models.*;
 
 import org.springframework.util.StringUtils;
@@ -111,7 +111,7 @@ public class PokemonServiceImpl implements PokemonService
 			throw new ConflictException("Pokemon");
 		}
 
-		Transaction transaction = Ebean.beginTransaction();
+//		Transaction transaction = Ebean.beginTransaction();
 		try
 		{
 			Pokemon addedPokemon = pokemonRepository.save(new Pokemon(request));
@@ -131,14 +131,14 @@ public class PokemonServiceImpl implements PokemonService
 			candyMap.setCandyPokemonNumber(candyPokemonNumber);
 			pokemonCandyMapRepository.save(candyMap);
 
-			transaction.commit();
-			transaction.end();
+//			transaction.commit();
+//			transaction.end();
 			return addedPokemon;
 		}
 		catch(Exception ex)
 		{
-			transaction.rollback();
-			transaction.end();
+//			transaction.rollback();
+//			transaction.end();
 			throw new BadRequestException(ErrorCode.INVALID_REQUEST.getCode(), ErrorCode.INVALID_REQUEST.getDescription());
 		}
 	}
@@ -156,7 +156,7 @@ public class PokemonServiceImpl implements PokemonService
 
 		boolean isUpdateRequired = false;
 
-		Transaction transaction = Ebean.beginTransaction();
+//		Transaction transaction = Ebean.beginTransaction();
 		try
 		{
 			if(!StringUtils.isEmpty(request.getName()) && !request.getName().equals(existingPokemon.getName()))
@@ -192,17 +192,17 @@ public class PokemonServiceImpl implements PokemonService
 			if(isUpdateRequired)
 			{
 				existingPokemon = this.pokemonRepository.save(existingPokemon);
-				transaction.commit();
+//				transaction.commit();
 			}
 
-			transaction.end();
+//			transaction.end();
 
 			return existingPokemon;
 		}
 		catch(Exception ex)
 		{
-			transaction.rollback();
-			transaction.end();
+//			transaction.rollback();
+//			transaction.end();
 			throw new BadRequestException(ErrorCode.INVALID_REQUEST.getCode(), ErrorCode.INVALID_REQUEST.getDescription());
 		}
 	}

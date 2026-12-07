@@ -1,18 +1,16 @@
 package services.impl;
 
+import co.elastic.clients.elasticsearch._types.FieldValue;
+import co.elastic.clients.elasticsearch._types.SortOptions;
+import co.elastic.clients.elasticsearch._types.SortOrder;
+import co.elastic.clients.elasticsearch._types.query_dsl.*;
+import co.elastic.clients.elasticsearch.core.SearchRequest;
 import com.google.inject.Inject;
 import enums.ErrorCode;
 import exceptions.BadRequestException;
 import exceptions.ConflictException;
 import exceptions.NotFoundException;
-import io.ebean.Ebean;
-import io.ebean.Transaction;
 import models.*;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.index.query.BoolQueryBuilder;
-import org.elasticsearch.index.query.QueryBuilders;
-import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.util.StringUtils;
 import repositories.*;
 import requests.forms.CreateFormRequest;
@@ -23,6 +21,7 @@ import responses.FormSnippet;
 import services.ElasticService;
 import services.FormService;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -95,7 +94,6 @@ public class FormServiceImpl implements FormService
             throw new ConflictException("Form");
         }
 
-        Transaction transaction = Ebean.beginTransaction();
         try
         {
             Pokemon pokemon = this.pokemonRepository.getByNumber(request.getNumber());
@@ -119,15 +117,12 @@ public class FormServiceImpl implements FormService
 
             this.formTypeMapRepository.save(formTypeMaps);
 
-            transaction.commit();
-            this.elasticService.index("forms", addedForm.getId().toString(), this.formSnippet(addedForm, null));
+            this.elasticService.index("forms", addedForm.getId(), this.formSnippet(addedForm, null));
 
             return formSnippet(addedForm, null);
         }
         catch (Exception ex)
         {
-            transaction.rollback();
-            transaction.end();
             throw new BadRequestException(ErrorCode.INVALID_REQUEST.getCode(), ErrorCode.INVALID_REQUEST.getDescription());
         }
     }
@@ -183,13 +178,65 @@ public class FormServiceImpl implements FormService
 
     private SearchRequest getElasticRequest(FilterRequest filterRequest)
     {
-        SearchRequest request = new SearchRequest("forms");
+//        SearchRequest request = new SearchRequest("forms");
+//
+//        SearchSourceBuilder builder = new SearchSourceBuilder();
+//        builder.from(filterRequest.getOffset());
+//        builder.size(filterRequest.getCount());
+//
+//        BoolQueryBuilder query = QueryBuilders.boolQuery();
+//
+//        for(Map.Entry<String, List<String>> entry: filterRequest.getFilters().entrySet())
+//        {
+//            String key = entry.getKey();
+//            List<String> valueList = entry.getValue();
+//            if (!valueList.isEmpty())
+//            {
+//                query.must(QueryBuilders.termsQuery(key, valueList));
+//            }
+//        }
+//
+//        for(Map.Entry<String, List<String>> entry: filterRequest.getAndFilters().entrySet())
+//        {
+//            String key = entry.getKey();
+//            List<String> valueList = entry.getValue();
+//            if (!valueList.isEmpty())
+//            {
+//                for(String value: valueList)
+//                {
+//                    query.must(QueryBuilders.termQuery(key, value));
+//                }
+//            }
+//        }
+//
+//        for(Map.Entry<String, Boolean> entry: filterRequest.getBooleanFilters().entrySet())
+//        {
+//            String key = entry.getKey();
+//            Boolean value = entry.getValue();
+//            query.must(QueryBuilders.termQuery(key, value));
+//        }
+//
+//        builder.query(query);
+//
+//        Map<String, SortOrder> sortMap = filterRequest.getSortMap();
+//        for(Map.Entry<String, SortOrder> sortField: sortMap.entrySet())
+//        {
+//            String key = sortField.getKey();
+//            SortOrder order = sortField.getValue();
+//
+//            String sortKey = (key + ".sort");
+//            builder.sort(sortKey, order);
+//        }
+//
+//        if(!sortMap.containsKey("pokemonNumber"))
+//        {
+//            builder.sort("pokemonNumber.sort", SortOrder.ASC);
+//        }
+//
+//        request.source(builder);
+//        return request;
 
-        SearchSourceBuilder builder = new SearchSourceBuilder();
-        builder.from(filterRequest.getOffset());
-        builder.size(filterRequest.getCount());
-
-        BoolQueryBuilder query = QueryBuilders.boolQuery();
+        BoolQuery.Builder query = QueryBuilders.bool();
 
         for(Map.Entry<String, List<String>> entry: filterRequest.getFilters().entrySet())
         {
@@ -197,7 +244,15 @@ public class FormServiceImpl implements FormService
             List<String> valueList = entry.getValue();
             if (!valueList.isEmpty())
             {
-                query.must(QueryBuilders.termsQuery(key, valueList));
+                query.must(b -> b.terms(TermsQuery.of(t -> t
+                        .field(key)
+                        .terms(TermsQueryField.of(m -> m
+                                        .value(
+                                                valueList.stream().map(FieldValue::of).collect(Collectors.toList())
+                                        )
+                                )
+                        )
+                )));
             }
         }
 
@@ -207,10 +262,15 @@ public class FormServiceImpl implements FormService
             List<String> valueList = entry.getValue();
             if (!valueList.isEmpty())
             {
-                for(String value: valueList)
-                {
-                    query.must(QueryBuilders.termQuery(key, value));
-                }
+                query.must(b -> b.terms(TermsQuery.of(t -> t
+                        .field(key)
+                        .terms(TermsQueryField.of(m -> m
+                                        .value(
+                                                valueList.stream().map(FieldValue::of).collect(Collectors.toList())
+                                        )
+                                )
+                        )
+                )));
             }
         }
 
@@ -218,27 +278,32 @@ public class FormServiceImpl implements FormService
         {
             String key = entry.getKey();
             Boolean value = entry.getValue();
-            query.must(QueryBuilders.termQuery(key, value));
+            query.must(b -> b.term(TermQuery.of(t -> t.field(key).value(value))));
         }
 
-        builder.query(query);
-
         Map<String, SortOrder> sortMap = filterRequest.getSortMap();
+        List<SortOptions> sortOptions = new ArrayList<>();
         for(Map.Entry<String, SortOrder> sortField: sortMap.entrySet())
         {
             String key = sortField.getKey();
             SortOrder order = sortField.getValue();
 
             String sortKey = (key + ".sort");
-            builder.sort(sortKey, order);
+            sortOptions.add(SortOptions.of(s -> s.field(f -> f.field(sortKey).order(order))));
         }
 
         if(!sortMap.containsKey("pokemonNumber"))
         {
-            builder.sort("pokemonNumber.sort", SortOrder.ASC);
+            sortOptions.add(SortOptions.of(s -> s.field(f -> f.field("pokemonNumber.sort").order(SortOrder.Asc))));
         }
 
-        request.source(builder);
-        return request;
+        return SearchRequest.of(b -> b
+                .index("forms")
+                .query(query.build()._toQuery()
+                )
+                .from(filterRequest.getOffset())
+                .size(filterRequest.getCount())
+                .sort(sortOptions)
+        );
     }
 }

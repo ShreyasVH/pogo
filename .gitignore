@@ -16,3 +16,6 @@ server.pid
 .cache
 .idea
 .env
+.bsp
+*.iml
+.envrc

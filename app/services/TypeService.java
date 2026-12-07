@@ -8,5 +8,5 @@ import java.util.concurrent.CompletionStage;
 
 public interface TypeService
 {
-	CompletionStage<List<Type>> getAll();
+	List<Type> getAll();
 }

@@ -5,8 +5,8 @@ import enums.ErrorCode;
 import exceptions.BadRequestException;
 import exceptions.ConflictException;
 import exceptions.NotFoundException;
-import io.ebean.Ebean;
-import io.ebean.Transaction;
+//import io.ebean.Ebean;
+//import io.ebean.Transaction;
 import models.Event;
 import models.EventForm;
 import models.Form;
@@ -71,7 +71,7 @@ public class EventServiceImpl implements EventService
             throw new ConflictException("Event");
         }
 
-        Transaction transaction = Ebean.beginTransaction();
+//        Transaction transaction = Ebean.beginTransaction();
         try
         {
             Event event = new Event(request);
@@ -97,14 +97,14 @@ public class EventServiceImpl implements EventService
                     .collect(Collectors.toList())
             );
 
-            transaction.commit();
-            transaction.end();
+//            transaction.commit();
+//            transaction.end();
             return event;
         }
         catch(Exception ex)
         {
-            transaction.rollback();
-            transaction.end();
+//            transaction.rollback();
+//            transaction.end();
             throw new BadRequestException(ErrorCode.INVALID_REQUEST.getCode(), ErrorCode.INVALID_REQUEST.getDescription());
         }
     }
@@ -146,7 +146,7 @@ public class EventServiceImpl implements EventService
             existingEvent.setEndTime(request.getEndTime());
         }
 
-        Transaction transaction = Ebean.beginTransaction();
+//        Transaction transaction = Ebean.beginTransaction();
 
         try
         {
@@ -187,13 +187,13 @@ public class EventServiceImpl implements EventService
                 this.eventFormRepository.save(formsToAdd);
             }
 
-            transaction.commit();
-            transaction.end();
+//            transaction.commit();
+//            transaction.end();
         }
         catch(Exception ex)
         {
-            transaction.rollback();
-            transaction.end();
+//            transaction.rollback();
+//            transaction.end();
         }
 
         return existingEvent;

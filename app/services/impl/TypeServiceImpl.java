@@ -24,7 +24,7 @@ public class TypeServiceImpl implements TypeService
 		this.typeRepository = typeRepository;
 	}
 
-	public CompletionStage<List<Type>> getAll()
+	public List<Type> getAll()
 	{
 		return this.typeRepository.getAll();
 	}

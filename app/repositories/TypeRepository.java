@@ -2,10 +2,7 @@ package repositories;
 
 import enums.ErrorCode;
 import exceptions.DBInteractionException;
-import io.ebean.Ebean;
-import io.ebean.EbeanServer;
-import play.db.ebean.EbeanConfig;
-
+import models.Region;
 import models.Type;
 import java.util.List;
 
@@ -14,60 +11,35 @@ import modules.DatabaseExecutionContext;
 
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.CompletableFuture;
-import play.db.ebean.EbeanDynamicEvolutions;
+import play.db.jpa.JPAApi;
 
 public class TypeRepository
 {
-	private final EbeanServer db;
-	private final EbeanDynamicEvolutions ebeanDynamicEvolutions;
-	private final DatabaseExecutionContext databaseExecutionContext;
+	private final JPAApi jpaApi;
 
 	@Inject
 	public TypeRepository
 	(
-		EbeanConfig ebeanConfig,
-		EbeanDynamicEvolutions ebeanDynamicEvolutions,
-		DatabaseExecutionContext databaseExecutionContext
+		JPAApi jpaApi
 	)
 	{
-		this.ebeanDynamicEvolutions = ebeanDynamicEvolutions;
-		this.db = Ebean.getServer(ebeanConfig.defaultServer());
-		this.databaseExecutionContext = databaseExecutionContext;
+		this.jpaApi = jpaApi;
 	}
 
-	public CompletionStage<List<Type>> getAll()
+	public List<Type> getAll()
 	{
-		return CompletableFuture.supplyAsync(() -> {
-			List<Type> types;
-
-			try
-			{
-				types = this.db.find(Type.class).orderBy("id ASC").findList();
-			}
-			catch(Exception ex)
-			{
-				String message = ErrorCode.DB_INTERACTION_FAILED.getDescription() + ". Exception: " + ex;
-				throw new DBInteractionException(ErrorCode.DB_INTERACTION_FAILED.getCode(), message);
-			}
-
-			return types;
-		}, this.databaseExecutionContext);
+		return jpaApi.withTransaction(em -> {
+			return em.createQuery("SELECT t FROM Type t ORDER BY t.id", Type.class)
+					.getResultList();
+		});
 	}
 
 	public List<Type> get(List<Long> ids)
 	{
-		List<Type> types;
-
-		try
-		{
-			types = this.db.find(Type.class).where().in("id", ids).orderBy("id ASC").findList();
-		}
-		catch(Exception ex)
-		{
-			String message = ErrorCode.DB_INTERACTION_FAILED.getDescription() + ". Exception: " + ex;
-			throw new DBInteractionException(ErrorCode.DB_INTERACTION_FAILED.getCode(), message);
-		}
-
-		return types;
+		return jpaApi.withTransaction(em -> {
+			return em.createQuery("SELECT t FROM Type t WHERE t.id IN :ids", Type.class)
+					.setParameter("ids", ids)
+					.getResultList();
+		});
 	}
 }
