@@ -111,6 +111,12 @@ public class PokemonServiceImpl implements PokemonService
 			throw new ConflictException("Pokemon");
 		}
 
+		Pokemon existingPokemonByNumber = pokemonRepository.getByNumber(request.getNumber());
+		if(null != existingPokemonByNumber)
+		{
+			throw new ConflictException("Pokemon");
+		}
+
 //		Transaction transaction = Ebean.beginTransaction();
 		try
 		{
