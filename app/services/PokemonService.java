@@ -20,7 +20,7 @@ public interface PokemonService
 
 	PokemonSnippet getByNumber(Integer number);
 
-	List<Pokemon> getAll();
+	List<Map<String, Object>> getAll();
 
 	FilterResponse<Map> filter(FilterRequest request);
 

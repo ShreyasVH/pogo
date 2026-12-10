@@ -217,7 +217,7 @@ public class PokemonServiceImpl implements PokemonService
 	}
 
     @Override
-    public List<Pokemon> getAll() {
+    public List<Map<String, Object>> getAll() {
 		return this.pokemonRepository.getAll();
     }
 

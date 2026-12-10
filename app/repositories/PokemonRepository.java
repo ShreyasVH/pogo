@@ -97,7 +97,7 @@ public class PokemonRepository
 		return null;
 	}
 
-	public List<Pokemon> getAll()
+	public List<Map<String, Object>> getAll()
 	{
 //		List<Pokemon> pokemons = new ArrayList<>();
 //
@@ -113,8 +113,15 @@ public class PokemonRepository
 //
 //		return pokemons;
 		return jpaApi.withTransaction(em -> {
-			return em.createQuery("SELECT p FROM Pokemon p ORDER BY p.number", Pokemon.class)
-					.getResultList();
+			return em.createQuery("SELECT p.number, p.name, r.name, f.imageUrl, GROUP_CONCAT(t.name), p.candiesToEvolve FROM Pokemon p INNER JOIN Region r ON r.id = p.regionId INNER JOIN Form f on f.pokemonNumber = p.number AND f.name = 'Standard' INNER JOIN FormTypeMap ftm ON ftm.formId = f.id INNER JOIN Type t ON t.id = ftm.typeId GROUP BY p.number, p.name, r.name, p.candiesToEvolve ORDER BY p.number", Object[].class)
+					.getResultList().stream().map(r -> Map.of(
+							"number", r[0],
+							"name", r[1],
+							"region", r[2],
+							"imageUrl", ((r[3] == null) ? "" : r[3]),
+							"types", String.valueOf(r[4]).split(","),
+							"candiesToEvolve", r[5]
+					)).toList();
 		});
 	}
 
