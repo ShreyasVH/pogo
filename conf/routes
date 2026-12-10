@@ -9,6 +9,7 @@ POST    /pogo/pokemon                controllers.PokemonController.create(reques
 PUT     /pogo/pokemon/:number               controllers.PokemonController.update(number: Integer, request: Request)
 GET     /pogo/pokemon/:id            controllers.PokemonController.get(id: Long)
 GET     /pogo/pokemon/num/:num            controllers.PokemonController.getByNumber(num: Integer)
+POST    /pogo/pokemon/filter              controllers.PokemonController.filter(request: Request)
 
 GET     /pogo/forms/:id                 controllers.FormController.get(id: Long)
 POST    /pogo/forms                     controllers.FormController.create(request: Request)

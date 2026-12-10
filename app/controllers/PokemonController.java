@@ -15,6 +15,7 @@ import play.libs.concurrent.HttpExecutionContext;
 
 import requests.CreatePokemonRequest;
 import requests.UpdatePokemonRequest;
+import requests.forms.FilterRequest;
 import services.PokemonService;
 import utils.Utils;
 
@@ -81,5 +82,22 @@ public class PokemonController extends BaseController
 	public CompletionStage<Result> getAll()
 	{
 		return CompletableFuture.supplyAsync(this.pokemonService::getAll).thenApplyAsync(pokemons -> ok(Json.toJson(pokemons)), this.httpExecutionContext.current());
+	}
+
+	public CompletionStage<Result> filter(Http.Request request)
+	{
+		return CompletableFuture.supplyAsync(() -> {
+			FilterRequest filterRequest = null;
+			try
+			{
+				filterRequest = Utils.convertObject(request.body().asJson(), FilterRequest.class);
+			}
+			catch(Exception ex)
+			{
+				throw new BadRequestException(ErrorCode.INVALID_REQUEST.getCode(), ErrorCode.INVALID_REQUEST.getDescription());
+			}
+
+			return this.pokemonService.filter(filterRequest);
+		}, this.httpExecutionContext.current()).thenApplyAsync(response -> ok(Json.toJson(response)), this.httpExecutionContext.current());
 	}
 }

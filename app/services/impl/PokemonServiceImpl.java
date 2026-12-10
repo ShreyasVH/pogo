@@ -3,6 +3,7 @@ package services.impl;
 import com.google.inject.Inject;
 
 import java.util.List;
+import java.util.Map;
 
 import enums.ErrorCode;
 import exceptions.BadRequestException;
@@ -18,6 +19,8 @@ import repositories.*;
 import requests.UpdatePokemonRequest;
 import requests.forms.CreateFormRequest;
 import requests.CreatePokemonRequest;
+import requests.forms.FilterRequest;
+import responses.FilterResponse;
 import responses.FormSnippet;
 import responses.PokemonSnippet;
 import services.PokemonService;
@@ -218,11 +221,11 @@ public class PokemonServiceImpl implements PokemonService
 		return this.pokemonRepository.getAll();
     }
 
-//	@Override
-//	public List<Form> filter(FilterRequest request)
-//	{
-//
-//	}
+	@Override
+	public FilterResponse<Map> filter(FilterRequest request)
+	{
+		return pokemonRepository.filter(request);
+	}
 
 
 }

@@ -10,9 +10,13 @@ import models.Region;
 import modules.DatabaseExecutionContext;
 
 import play.db.jpa.JPAApi;
+import requests.forms.FilterRequest;
+import responses.FilterResponse;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class PokemonRepository
 {
@@ -112,5 +116,63 @@ public class PokemonRepository
 			return em.createQuery("SELECT p FROM Pokemon p ORDER BY p.number", Pokemon.class)
 					.getResultList();
 		});
+	}
+
+	public FilterResponse<Map> filter(FilterRequest filterRequest)
+	{
+		String query = "SELECT p.number, p.name, f.image_url FROM pokemons p INNER JOIN forms f ON f.pokemon_number = p.number AND f.name = 'Standard'";
+
+		List<String> whereQueryParts = new ArrayList<>();
+		if (filterRequest.getFilters().containsKey("regionId") && !filterRequest.getFilters().get("regionId").isEmpty()) {
+			whereQueryParts.add("p.region_id IN (" + String.join(", ", filterRequest.getFilters().get("regionId")) + ")");
+		}
+
+		if (filterRequest.getFilters().containsKey("typeId") && !filterRequest.getFilters().get("typeId").isEmpty()) {
+			query += " INNER JOIN form_type_map ftm ON ftm.form_id = f.id";
+			whereQueryParts.add("ftm.type_id IN (" + String.join(", ", filterRequest.getFilters().get("typeId")) + ")");
+		}
+
+		if (!whereQueryParts.isEmpty()) {
+			query += " where " + String.join(" and ", whereQueryParts);
+		}
+
+		query += " GROUP BY p.name, p.number";
+
+		if (filterRequest.getFilters().containsKey("typeId") && !filterRequest.getFilters().get("typeId").isEmpty()) {
+			query += " HAVING COUNT(DISTINCT ftm.type_id) = " + filterRequest.getFilters().get("typeId").size();
+		}
+
+		String countQuery = "SELECT count(*) FROM (" + query + ") as total";
+
+		int limit = filterRequest.getCount();
+
+		query += " ORDER BY p.number ASC";
+		query += " LIMIT " + limit + " OFFSET " + filterRequest.getOffset();
+
+		String finalQuery = query;
+		List<Map> mons = jpaApi.withTransaction(em -> {
+			List<Object[]> results = em.createNativeQuery(finalQuery).getResultList();
+
+			return results.stream().map(row -> {
+				Map mon = new HashMap();
+
+				mon.put("number", row[0]);
+				mon.put("name", row[1]);
+				mon.put("imageUrl", row[2]);
+
+				return mon;
+			}).toList();
+		});
+
+		long totalCount = (Long) jpaApi.withTransaction(em -> {
+			return em.createNativeQuery(countQuery, Long.class).getSingleResult();
+		});
+
+		FilterResponse<Map> elasticResponse = new FilterResponse<>();
+		elasticResponse.setList(mons);
+		elasticResponse.setTotalCount(totalCount);
+
+
+		return elasticResponse;
 	}
 }

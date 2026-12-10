@@ -1,14 +1,14 @@
 package services;
 
-import models.Form;
 import models.Pokemon;
 import requests.UpdatePokemonRequest;
-import requests.forms.CreateFormRequest;
 import requests.CreatePokemonRequest;
 import requests.forms.FilterRequest;
+import responses.FilterResponse;
 import responses.PokemonSnippet;
 
 import java.util.List;
+import java.util.Map;
 
 public interface PokemonService
 {
@@ -22,6 +22,6 @@ public interface PokemonService
 
 	List<Pokemon> getAll();
 
-//	List<Form> filter(FilterRequest request);
+	FilterResponse<Map> filter(FilterRequest request);
 
 }
