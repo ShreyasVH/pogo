@@ -20,12 +20,12 @@ public class CreateFormRequest
     private Integer number;
     private String imageUrl;
     private Long releaseDate;
-    private boolean isAlolan = false;
-    private boolean isGalarian = false;
-    private boolean isHisuian = false;
-    private boolean isShiny = false;
-    private boolean isFemale = false;
-    private boolean isCostumed = false;
+    private boolean alolan = false;
+    private boolean galarian = false;
+    private boolean hisuian = false;
+    private boolean shiny = false;
+    private boolean female = false;
+    private boolean costumed = false;
     private List<Long> types = new ArrayList<>();
 
     public void validate()

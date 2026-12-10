@@ -17,6 +17,12 @@ public class UpdateRequest
     private Integer number;
     private String imageUrl;
     private Long releaseDate;
+    private boolean alolan = false;
+    private boolean galarian = false;
+    private boolean hisuian = false;
+    private boolean shiny = false;
+    private boolean female = false;
+    private boolean costumed = false;
     private List<Long> types = new ArrayList<>();
 
     public void validate()

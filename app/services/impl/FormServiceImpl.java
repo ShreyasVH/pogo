@@ -163,6 +163,36 @@ public class FormServiceImpl implements FormService
             existingForm.setImageUrl(request.getImageUrl());
         }
 
+        if (existingForm.isAlolan() != request.isAlolan()) {
+            isUpdateRequired = true;
+            existingForm.setAlolan(request.isAlolan());
+        }
+
+        if (existingForm.isGalarian() != request.isGalarian()) {
+            isUpdateRequired = true;
+            existingForm.setGalarian(request.isGalarian());
+        }
+
+        if (existingForm.isHisuian() != request.isHisuian()) {
+            isUpdateRequired = true;
+            existingForm.setHisuian(request.isHisuian());
+        }
+
+        if (existingForm.isFemale() != request.isFemale()) {
+            isUpdateRequired = true;
+            existingForm.setFemale(request.isFemale());
+        }
+
+        if (existingForm.isShiny() != request.isShiny()) {
+            isUpdateRequired = true;
+            existingForm.setShiny(request.isShiny());
+        }
+
+        if (existingForm.isCostumed() != request.isCostumed()) {
+            isUpdateRequired = true;
+            existingForm.setCostumed(request.isCostumed());
+        }
+
         if(isUpdateRequired)
         {
             existingForm = this.formRepository.update(existingForm);
